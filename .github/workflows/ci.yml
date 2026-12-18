@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.5
+      - run: terraform -chdir=terraform fmt -check -recursive
+      - run: terraform -chdir=terraform init -backend=false
+      - run: terraform -chdir=terraform validate
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t fargate-web-demo app/
+      - name: Smoke test
+        run: |
+          docker run -d --name web -p 8080:8080 fargate-web-demo
+          for i in $(seq 1 10); do curl -fsS localhost:8080/healthz && break || sleep 1; done
+          curl -fsS localhost:8080/ | grep -q fargate-web-demo
