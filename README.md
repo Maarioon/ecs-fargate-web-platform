@@ -1,5 +1,7 @@
 # ecs-fargate-web-platform
 
+> **New here? Start with the [step-by-step guide](docs/STEP-BY-STEP.md).** It walks through prerequisites, setup, building each component, deploying, verifying, troubleshooting and adapting the project to your own.
+
 Reference platform for small web services on AWS: a three-tier VPC, an ECR repository, and an ECS Fargate service behind an Application Load Balancer. The sample service is the `fargate-web-demo` nginx container; swap the image for any HTTP service that listens on one port.
 
 ![Architecture](docs/architecture.svg)
